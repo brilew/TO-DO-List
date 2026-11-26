@@ -1,0 +1,43 @@
+package db
+
+import (
+	"database/sql"
+
+	_ "modernc.org/sqlite"
+)
+
+type Task struct {
+	ID      int64  `json:"id,string"`
+	Date    string `json:"date"`
+	Title   string `json:"title"`
+	Comment string `json:"comment"`
+	Repeat  string `json:"repeat"`
+}
+
+func AddTask(task *Task) (int64, error) {
+	var id int64
+	query := `INSERT INTO scheduler (date, title, comment, repeat) VALUES (?,?,?,?)`
+	res, err := db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat)
+	if err == nil {
+		id, err = res.LastInsertId()
+	}
+	return id, err
+}
+
+var db *sql.DB
+
+func Init(path string) error {
+	var err error
+	db, err = sql.Open("sqlite", path)
+	if err != nil {
+		return err
+	}
+	return db.Ping()
+}
+
+func Close() error {
+	if db != nil {
+		return db.Close()
+	}
+	return nil
+}
