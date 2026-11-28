@@ -2,6 +2,8 @@ package db
 
 import (
 	"database/sql"
+	"errors"
+	"fmt"
 
 	_ "modernc.org/sqlite"
 )
@@ -34,10 +36,47 @@ type Task struct {
 
 func AddTask(task *Task) (int64, error) {
 	var id int64
-	query := `INSERT INTO scheduler (date, title, comment, repeat) VALUES (?,?,?,?)`
+	query := `INSERT INTO scheduler 
+		(date, title, comment, repeat) 
+		VALUES (?,?,?,?)`
 	res, err := db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat)
 	if err == nil {
 		id, err = res.LastInsertId()
 	}
 	return id, err
+}
+func GetTask(id int) (*Task, error) {
+	var task Task
+	query :=
+		`SELECT id, date, title, comment, repeat
+		FROM scheduler
+		WHERE id = ?`
+	row := db.QueryRow(query, id)
+
+	err := row.Scan(
+		&task.ID,
+		&task.Date,
+		&task.Title,
+		&task.Comment,
+		&task.Repeat,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil
+		}
+
+		return nil, fmt.Errorf("row scan error: %w", err)
+	}
+
+	return &task, nil
+}
+func PutTask(task *Task) (err error) {
+	query := `UPDATE scheduler
+		SET date = ?, title = ?, comment = ?, repeat = ?
+		WHERE id = ?`
+	_, err = db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat, task.ID)
+	if err != nil {
+		return err
+	}
+	return nil
 }
