@@ -6,24 +6,6 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-type Task struct {
-	ID      int64  `json:"id,string"`
-	Date    string `json:"date"`
-	Title   string `json:"title"`
-	Comment string `json:"comment"`
-	Repeat  string `json:"repeat"`
-}
-
-func AddTask(task *Task) (int64, error) {
-	var id int64
-	query := `INSERT INTO scheduler (date, title, comment, repeat) VALUES (?,?,?,?)`
-	res, err := db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat)
-	if err == nil {
-		id, err = res.LastInsertId()
-	}
-	return id, err
-}
-
 var db *sql.DB
 
 func Init(path string) error {
@@ -40,4 +22,22 @@ func Close() error {
 		return db.Close()
 	}
 	return nil
+}
+
+type Task struct {
+	ID      int64  `json:"id,string"`
+	Date    string `json:"date"`
+	Title   string `json:"title"`
+	Comment string `json:"comment"`
+	Repeat  string `json:"repeat"`
+}
+
+func AddTask(task *Task) (int64, error) {
+	var id int64
+	query := `INSERT INTO scheduler (date, title, comment, repeat) VALUES (?,?,?,?)`
+	res, err := db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat)
+	if err == nil {
+		id, err = res.LastInsertId()
+	}
+	return id, err
 }

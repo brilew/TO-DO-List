@@ -9,6 +9,54 @@ import (
 	"todo/pkg/db"
 )
 
+func taskHandler(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodPost:
+		AddTaskHandler(w, r)
+	case http.MethodGet:
+		GetTaskHandler(w, r)
+	case http.MethodPut:
+		PutTaskHandler(w, r)
+	case http.MethodDelete:
+		DeleteTaskHandler(w, r)
+	default:
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+}
+
+func tasksHandler(w http.ResponseWriter, r *http.Request) {
+	search := r.FormValue("search")
+	tasks, err := db.GetTasks(search, 10)
+	if err != nil {
+		writeJson(w, http.StatusInternalServerError, map[string]string{"error": "Internal server error"})
+	}
+	writeJson(w, http.StatusOK, map[string][]db.Task{"tasks": tasks})
+
+}
+
+func nextDateHandler(w http.ResponseWriter, r *http.Request) {
+	nowStr := r.FormValue("now")
+	dateStr := r.FormValue("date")
+	repeat := r.FormValue("repeat")
+
+	now := time.Now()
+	if nowStr != "" {
+		var err error
+		now, err = time.Parse(dateFormat, nowStr)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+	}
+
+	next, err := NextDate(now, dateStr, repeat)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	w.Write([]byte(next))
+}
+
 func checkDate(task *db.Task) error {
 	now := time.Now()
 
