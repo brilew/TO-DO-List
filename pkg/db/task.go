@@ -74,9 +74,42 @@ func PutTask(task *Task) (err error) {
 	query := `UPDATE scheduler
 		SET date = ?, title = ?, comment = ?, repeat = ?
 		WHERE id = ?`
-	_, err = db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat, task.ID)
+	res, err := db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat, task.ID)
 	if err != nil {
 		return err
 	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return fmt.Errorf("task with id %d not found", task.ID)
+	}
+	return nil
+}
+func DeleteTask(id int) error {
+	query := `DELETE FROM scheduler WHERE id =?`
+	res, err := db.Exec(query, id)
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return fmt.Errorf("task with id %d not found", id)
+	}
+	return nil
+}
+func UpdateTaskDate(task *Task) error {
+	query := `UPDATE scheduler
+		SET date = ?
+		WHERE id = ?`
+	_, err := db.Exec(query, task.Date, task.ID)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }

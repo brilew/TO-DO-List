@@ -10,24 +10,6 @@ import (
 
 const dateFormat = "20060102"
 
-func parseCommaInts(s string) ([]int, error) {
-	parts := strings.Split(s, ",")
-	result := make([]int, 0, len(parts))
-	for _, p := range parts {
-		n, err := strconv.Atoi(strings.TrimSpace(p))
-		if err != nil {
-			return nil, fmt.Errorf("invalid number %q: %w", p, err)
-		}
-		result = append(result, n)
-	}
-	return result, nil
-}
-func afterNow(date, now time.Time) bool {
-
-	y1, m1, d1 := date.Date()
-	y2, m2, d2 := now.Date()
-	return time.Date(y1, m1, d1, 0, 0, 0, 0, time.UTC).After(time.Date(y2, m2, d2, 0, 0, 0, 0, time.UTC))
-}
 func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 
 	repeat = strings.TrimSpace(repeat)
