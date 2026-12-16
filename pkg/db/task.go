@@ -18,6 +18,7 @@ func Init(path string) error {
 		return err
 	}
 	if err := db.Ping(); err != nil {
+		db.Close()
 		return err
 	}
 	return createTables(db)
