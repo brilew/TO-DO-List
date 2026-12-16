@@ -9,7 +9,7 @@ import (
 
 func main() {
 	dbFile := "./scheduler.db"
-	if envFile := os.Getenv("SCHEDULER_DBFILE"); envFile != "" {
+	if envFile := os.Getenv("TODO_DBFILE"); envFile != "" {
 		dbFile = envFile
 	}
 

@@ -11,5 +11,5 @@ COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=builder /app/todo /app/todo
 COPY --from=builder /app/web /app/web
 EXPOSE 7540
-ENV TODO_PORT=7540 TODO_PASSWORD=100500 TODO_DBFILE=/app/scheduler.db SCHEDULER_DBFILE=/app/scheduler.db
+ENV TODO_DBFILE=/app/scheduler.db
 ENTRYPOINT ["/app/todo"]

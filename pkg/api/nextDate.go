@@ -68,6 +68,11 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("parsing error: %q", err)
 		}
+
+		if len(daysOfWeek) == 0 {
+			return "", fmt.Errorf("empty days of week")
+		}
+
 		for _, dd := range daysOfWeek {
 			if dd < 1 || dd > 7 {
 				return "", fmt.Errorf("wrong day of week")
@@ -103,6 +108,9 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("parsing days: %w", err)
 		}
+		if len(days) == 0 {
+			return "", fmt.Errorf("empty days")
+		}
 		var day [35]bool // сдвиг +2: -2→0, -1→1, 1→3, ..., 31→33
 		for _, d := range days {
 			if d < -2 || d == 0 || d > 31 {
@@ -117,6 +125,9 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 			months, err := parseCommaInts(parts[2])
 			if err != nil {
 				return "", fmt.Errorf("parsing months: %w", err)
+			}
+			if len(months) == 0 {
+				return "", fmt.Errorf("empty month")
 			}
 			for _, m := range months {
 				if m < 1 || m > 12 {
@@ -135,7 +146,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 			return "", fmt.Errorf("wrong dstart: %w", err)
 		}
 
-		for {
+		for i := 0; i <= 365*5; i++ {
 			date = date.AddDate(0, 0, 1)
 			if !afterNow(date, now) {
 				continue
@@ -151,7 +162,9 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 				return date.Format(dateFormat), nil
 			}
 		}
+		return "", fmt.Errorf("next date not found")
 	default:
 		return "", fmt.Errorf("unsupported repeat rule: %q", ch)
 	}
+
 }

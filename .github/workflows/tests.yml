@@ -28,6 +28,4 @@ jobs:
       run: |
         CGO_ENABLED=0 GOOS=linux go run ./cmd/app &
         sleep 100
-        go test -run ^TestApp$ ./tests
-        
-        
+        go test -run ^TestApp$ ./tests        

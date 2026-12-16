@@ -11,17 +11,36 @@ import (
 var db *sql.DB
 
 func Init(path string) error {
+
 	var err error
 	db, err = sql.Open("sqlite", path)
 	if err != nil {
 		return err
 	}
-	return db.Ping()
+	if err := db.Ping(); err != nil {
+		return err
+	}
+	return createTables(db)
 }
 
 func Close() error {
 	if db != nil {
 		return db.Close()
+	}
+	return nil
+}
+
+func createTables(conn *sql.DB) error {
+	query := `
+	CREATE TABLE IF NOT EXISTS scheduler (
+		id      INTEGER PRIMARY KEY AUTOINCREMENT,
+		date    CHAR(8) NOT NULL,
+		title   VARCHAR(255) NOT NULL,
+		comment TEXT,
+		repeat  VARCHAR(128)
+	)`
+	if _, err := conn.Exec(query); err != nil {
+		return fmt.Errorf("create table: %w", err)
 	}
 	return nil
 }
