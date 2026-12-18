@@ -7,7 +7,7 @@ import (
 	"todo/pkg/api"
 )
 
-func RunServer() {
+func RunServer() error {
 	port := defaultPort
 	if envPort := os.Getenv("TODO_PORT"); envPort != "" {
 		port = envPort
@@ -20,6 +20,7 @@ func RunServer() {
 	addr := "[::]:" + port
 	log.Printf("listening on %s, serving %s", addr, webDir)
 	if err := http.ListenAndServe(addr, mux); err != nil {
-		log.Fatal(err)
+		return err
 	}
+	return nil
 }

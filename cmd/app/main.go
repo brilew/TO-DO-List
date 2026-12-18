@@ -16,8 +16,12 @@ func main() {
 	if err := db.Init(dbFile); err != nil {
 		log.Fatal(err)
 	}
-	defer db.Close()
+
 	log.Println("Успешное подключение к SQLite")
 
-	server.RunServer()
+	if err := server.RunServer(); err != nil {
+		db.Close()
+		log.Fatal(err)
+	}
+	db.Close()
 }

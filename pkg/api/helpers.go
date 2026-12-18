@@ -63,7 +63,15 @@ func checkDate(task *db.Task) error {
 
 // хелпер
 func WriteJson(w http.ResponseWriter, status int, data any) error {
+	buf, err := json.Marshal(data)
+	if err != nil {
+		return err
+	}
+
 	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
 	w.WriteHeader(status)
-	return json.NewEncoder(w).Encode(data)
+
+	_, err = w.Write(buf)
+
+	return err
 }
